@@ -16,6 +16,22 @@ const shouldUsePretty = (): boolean => {
   return nodeEnv === 'development' || nodeEnv === 'test';
 };
 
+// Cloud Logging reads the `severity` field of a JSON line, and shows a record without it as DEFAULT.
+// The numeric `level` of pino is kept next to it, since a consumer of the JSON may read it.
+const SEVERITY_BY_LEVEL: Record<string, string> = {
+  trace: 'DEBUG',
+  debug: 'DEBUG',
+  info: 'INFO',
+  warn: 'WARNING',
+  error: 'ERROR',
+  fatal: 'CRITICAL',
+};
+
+const levelWithSeverity = (label: string, level: number) => ({
+  level,
+  severity: SEVERITY_BY_LEVEL[label] ?? 'DEFAULT',
+});
+
 const buildBaseBindings = (options: LoggerOptions): Record<string, string> => {
   const bindings: Record<string, string> = {
     [ResourceAttributes.serviceName]: options.serviceName,
@@ -59,6 +75,8 @@ export const createLogger = (options: LoggerOptions): Logger => {
   const loggerOptions = {
     name: options.serviceName,
     level: options.logLevel ?? 'info',
+    // The pretty transport prints the level by name, so it is left as it is
+    ...(prettyEnabled ? {} : { formatters: { level: levelWithSeverity } }),
     mixin: () => {
       const traceBindings = getTraceBindings();
 

@@ -47,4 +47,26 @@ void describe('Observability e2e', () => {
     assert.equal(entries[0].msg, 'work');
     assert.equal(entries[0].event, 'work');
   });
+
+  void it('writes the severity that Cloud Logging reads on the line of an error record', () => {
+    const { logs, restore } = captureStdout();
+
+    try {
+      const logger = createLogger({
+        serviceName: 'e2e-app',
+        environment: 'test',
+      });
+
+      logger.error({ err: new Error('boom') }, 'work-failed');
+    } finally {
+      restore();
+    }
+
+    const [line] = logs.join('').split('\n').filter((text) => text.trim().length > 0);
+    const entry = JSON.parse(line) as Record<string, unknown>;
+
+    assert.equal(entry.severity, 'ERROR');
+    assert.equal(entry.level, 50);
+    assert.equal(entry.msg, 'work-failed');
+  });
 });

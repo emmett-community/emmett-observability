@@ -93,6 +93,18 @@ context.with(trace.setSpan(context.active(), span), () => {
 
 When tracing is active, log entries include `trace_id` and `span_id` fields.
 
+### Fields of a JSON record
+
+| Field | Content |
+|---|---|
+| `level` | The numeric level of Pino: 10 trace, 20 debug, 30 info, 40 warn, 50 error, 60 fatal |
+| `severity` | The name that Cloud Logging reads: `DEBUG` (trace and debug), `INFO`, `WARNING`, `ERROR`, `CRITICAL` (fatal). Without it Cloud Logging shows every record as `DEFAULT`, and a filter such as `severity>=ERROR` does not find the errors |
+| `msg` | The message |
+| `service.name`, `deployment.environment` | The service name and, when given, the environment |
+| `trace_id`, `span_id` | The active span, when tracing is active |
+
+`severity` is written only when the pretty transport is off, since the pretty output prints the level by its name.
+
 ## Pretty logs (development)
 
 By default, logging outputs JSON. To enable pretty logs locally, set `LOG_PRETTY=true`. If `LOG_PRETTY` is not set, pretty logs are enabled when `NODE_ENV` is `development` or `test`. Production output remains JSON.
